@@ -1,5 +1,6 @@
 import styled from 'styled-components';
-import { ChatMessage as MessageType } from '../types/api';
+import ReactMarkdown from 'react-markdown';
+import { type ChatMessage as MessageType } from '../types/api';
 
 interface ChatMessageProps {
   message: MessageType;
@@ -42,10 +43,52 @@ const MessageBubble = styled.div<{ isUser: boolean }>`
   /* 한글 폰트 최적화 */
   font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
 
-  /* 사주 관련 키워드 강조 */
+  /* 마크다운 스타일링 */
+  p {
+    margin: 0 0 8px 0;
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    margin: 8px 0 4px 0;
+    font-weight: 600;
+    color: ${props => props.isUser ? '#fff3cd' : '#495057'};
+  }
+
+  ul, ol {
+    margin: 8px 0;
+    padding-left: 20px;
+  }
+
+  li {
+    margin: 2px 0;
+  }
+
   strong {
     font-weight: 600;
     color: ${props => props.isUser ? '#fff3cd' : '#d63384'};
+  }
+
+  em {
+    font-style: italic;
+    color: ${props => props.isUser ? '#e6f3ff' : '#6c757d'};
+  }
+
+  code {
+    background: ${props => props.isUser ? 'rgba(255,255,255,0.2)' : '#f8f9fa'};
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+  }
+
+  blockquote {
+    border-left: 3px solid ${props => props.isUser ? '#fff3cd' : '#d63384'};
+    margin: 8px 0;
+    padding-left: 12px;
+    font-style: italic;
   }
 `;
 
@@ -95,7 +138,11 @@ export const ChatMessageComponent: React.FC<ChatMessageProps> = ({ message }) =>
 
       <div>
         <MessageBubble isUser={isUser}>
-          {message.content}
+          {isUser ? (
+            message.content
+          ) : (
+            <ReactMarkdown>{message.content}</ReactMarkdown>
+          )}
         </MessageBubble>
         <MessageInfo isUser={isUser}>
           {formatTime(message.timestamp)}

@@ -14,7 +14,7 @@ export interface ChatRequest {
 export interface ChatResponse {
   response: string;
   session_id: string;
-  history: ChatMessage[];
+  full_history: any[]; // 백엔드에서 tool_calls, tool 메시지 등을 포함한 전체 히스토리
   user_birth_info?: {
     birth_year: number;
     birth_month: number;

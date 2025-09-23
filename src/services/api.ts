@@ -1,7 +1,8 @@
-import axios, { AxiosResponse } from 'axios';
-import { ChatRequest, ChatResponse, ApiError } from '../types/api';
+import axios, { type AxiosResponse } from 'axios';
+import { type ChatRequest, type ChatResponse, type ApiError } from '../types/api';
 
-const API_BASE_URL = 'http://localhost:8000';
+// 개발 환경에서는 프록시 사용, 프로덕션에서는 직접 연결
+const API_BASE_URL = import.meta.env.DEV ? '/api' : 'http://localhost:8000';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -42,9 +43,15 @@ export class SajuChatService {
 
   static async checkServerHealth(): Promise<boolean> {
     try {
-      await apiClient.get('/health');
+      // 프록시를 통해 docs 엔드포인트 확인
+      await apiClient.get('/docs');
       return true;
-    } catch (error) {
+    } catch (error: any) {
+      // 서버가 응답했다면 (status_code가 있다면) 연결은 성공
+      if (error.status_code) {
+        return true;
+      }
+      // 네트워크 에러는 연결 실패
       console.warn('서버 연결 확인 실패:', error);
       return false;
     }

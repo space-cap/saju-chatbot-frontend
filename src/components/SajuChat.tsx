@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import styled from 'styled-components';
 import { ChatMessageComponent } from './ChatMessage';
 import { ChatInput } from './ChatInput';
-import { ChatMessage, ChatResponse } from '../types/api';
+import { type ChatMessage, type ChatResponse } from '../types/api';
 import SajuChatService from '../services/api';
 
 const ChatContainer = styled.div`
@@ -210,13 +210,26 @@ export const SajuChat: React.FC = () => {
         history: messages,
       });
 
-      const assistantMessage: ChatMessage = {
-        role: 'assistant',
-        content: response.response,
-        timestamp: new Date().toISOString(),
-      };
+      // full_history에서 사용자에게 표시할 메시지들만 필터링
+      const displayableMessages = response.full_history.filter((msg: any) => {
+        // user 또는 assistant 역할이면서 content가 비어있지 않은 메시지만 표시
+        return (msg.role === 'user' || msg.role === 'assistant') &&
+               msg.content &&
+               msg.content.trim() !== '';
+      });
 
-      setMessages(prev => [...prev, assistantMessage]);
+      // 현재 화면에 표시된 메시지 수와 비교하여 새로운 메시지들만 추출
+      const currentMessageCount = messages.length + 1; // 방금 추가한 사용자 메시지 포함
+      const newMessages = displayableMessages.slice(currentMessageCount);
+
+      // timestamp가 없는 메시지들에 timestamp 추가
+      const messagesWithTimestamp = newMessages.map((msg: any) => ({
+        role: msg.role,
+        content: msg.content,
+        timestamp: msg.timestamp || new Date().toISOString(),
+      }));
+
+      setMessages(prev => [...prev, ...messagesWithTimestamp]);
 
     } catch (error: any) {
       console.error('메시지 전송 오류:', error);
